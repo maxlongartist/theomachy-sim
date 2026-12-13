@@ -1,0 +1,1 @@
+{"name":"theomachy-sim","private":true,"type":"module","scripts":{"test":"tsx test/transcript.ts && tsx test/commitment.ts && tsx test/integers.ts"},"devDependencies":{"tsx":"4.23.13"}}
