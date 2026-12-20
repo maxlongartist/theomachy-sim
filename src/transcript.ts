@@ -169,9 +169,11 @@ export function validateTranscript(
   const requireTerminal = opts.requireTerminal === undefined ? true : opts.requireTerminal;
   const checkDigest = opts.checkDigest === undefined ? true : opts.checkDigest;
 
+  if (transcript === null || typeof transcript !== 'object') return fail('missing transcript');
   if (transcript.v !== 1) return fail('unsupported transcript version');
+  if (!Number.isFinite(now)) return fail('invalid reference clock');
   const ticket = transcript.ticket;
-  if (ticket === null || typeof ticket !== 'object') return fail('missing run ticket');
+  if (ticket === null || typeof ticket !== 'object' || Array.isArray(ticket)) return fail('missing run ticket');
   const ticketErr = validateTicket(ticket);
   if (ticketErr !== null) return fail(ticketErr);
   if (ticket.simVersion !== SIM_VERSION) {
@@ -181,6 +183,7 @@ export function validateTranscript(
   if (now > ticket.expiresAt) return fail('run ticket expired');
   if (ticket.issuedAt > now) return fail('run ticket is not yet valid');
   if (ticket.seed !== (ticket.seed >>> 0)) return fail('seed must be a uint32');
+  if (!Array.isArray(transcript.actions)) return fail('actions must be an array');
   if (transcript.actions.length > REPLAY_LIMITS.maxActions) return fail('too many actions');
 
   let payloadBytes = 0;
@@ -193,6 +196,10 @@ export function validateTranscript(
     if (!Number.isInteger(a.t) || a.t < 0) return fail('non-integer action tick at index ' + i);
     if (a.k === 0) {
       payloadBytes += 4;
+      // NaN and non-numeric values pass range comparisons silently, so check
+      // the type and finiteness before the bounds.
+      if (typeof a.mx !== 'number' || !Number.isFinite(a.mx)) return fail('input axis must be a finite number');
+      if (typeof a.my !== 'number' || !Number.isFinite(a.my)) return fail('input axis must be a finite number');
       if (a.mx < -1 || a.mx > 1 || a.my < -1 || a.my > 1) return fail('input axis out of range');
       if (a.dash !== 0 && a.dash !== 1) return fail('dash must be 0 or 1');
     } else if (a.k === 1) {
@@ -285,11 +292,15 @@ export function validateTranscript(
   };
 
   // Claims are compared for telemetry and for flagging, never used as input.
+  const claimed = transcript.claimed;
+  if (claimed === null || typeof claimed !== 'object' || Array.isArray(claimed)) {
+    return fail('missing claimed summary');
+  }
   const mismatch: string[] = [];
-  if (transcript.claimed.score !== result.score) mismatch.push('score');
-  if (transcript.claimed.kills !== result.kills) mismatch.push('kills');
-  if (transcript.claimed.ticks !== result.ticks) mismatch.push('ticks');
-  if (checkDigest && transcript.claimed.stateDigest !== digest) mismatch.push('stateDigest');
+  if (claimed.score !== result.score) mismatch.push('score');
+  if (claimed.kills !== result.kills) mismatch.push('kills');
+  if (claimed.ticks !== result.ticks) mismatch.push('ticks');
+  if (checkDigest && claimed.stateDigest !== digest) mismatch.push('stateDigest');
 
   return { ok: true, result, claimsMatch: mismatch.length === 0, mismatch };
 }

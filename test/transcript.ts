@@ -162,6 +162,10 @@ const cases: Case[] = [
   { name: 'non-integer action tick', mutate: (t) => { t.actions[0].t = 0.5; } },
   { name: 'non-integer draft pick', mutate: (t) => {
       for (const a of t.actions) if (a.k === 1) { a.pick = 0.5; break; } } },
+  { name: 'non-finite input axis', mutate: (t) => {
+      for (const a of t.actions) if (a.k === 0) { a.mx = NaN; break; } } },
+  { name: 'string input axis', mutate: (t) => {
+      for (const a of t.actions) if (a.k === 0) { (a as unknown as { mx: string }).mx = '0.5'; break; } } },
 ];
 let rejected = 0;
 for (const c of cases) {
@@ -188,6 +192,25 @@ try {
   log.push('   THREW (bad): ' + String(err));
 }
 ck('the validator never throws on malformed input', threw === false);
+
+// Top-level shapes can be malformed too; they must return {ok:false}, never throw.
+const malformedTopLevel: unknown[] = [
+  null,
+  {},
+  Object.assign(structuredClone(transcript), { actions: 'nope' }),
+  Object.assign(structuredClone(transcript), { claimed: null }),
+];
+let malformedOk = true;
+for (const bad of malformedTopLevel) {
+  try {
+    const out = validateTranscript(bad as ReplayTranscriptV1, NOW);
+    if (out.ok !== false) malformedOk = false;
+  } catch {
+    malformedOk = false;
+  }
+}
+ck('malformed transcript shapes return {ok:false} without throwing', malformedOk);
+ck('a non-finite reference clock is rejected', validateTranscript(transcript, NaN).ok === false);
 
 // ---- an unfinished transcript is refused unless explicitly allowed
 const shortTicket = ticket({ runId: 'run-002' });
