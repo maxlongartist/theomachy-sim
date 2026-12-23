@@ -135,7 +135,7 @@ export function zeroStats(): PlayerStats {
 
 /** Apply one allocated stat point. Exported so the UI can call it. */
 export function spendStat(run: Run, statId: string): boolean {
-  const def = STAT_BY_ID[statId];
+  const def = Object.hasOwn(STAT_BY_ID, statId) ? STAT_BY_ID[statId] : undefined;
   const p = run.player;
   if (def === undefined) return false;
   if (p.statPoints < 1) return false;

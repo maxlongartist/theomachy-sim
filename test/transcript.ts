@@ -131,6 +131,10 @@ const cases: Case[] = [
       for (const a of t.actions) if (a.k === 0) { a.mx = 7; break; } } },
   { name: 'illegal stat spend', mutate: (t) => {
       t.actions.unshift({ t: 0, k: 1, spend: ['might'], pick: 0 }); } },
+  { name: 'prototype-key stat spend', mutate: (t) => {
+      for (const a of t.actions) if (a.k === 1) { a.spend = ['__proto__']; break; } } },
+  { name: 'constructor stat spend', mutate: (t) => {
+      for (const a of t.actions) if (a.k === 1) { a.spend = ['constructor']; break; } } },
   { name: 'decision outside a level-up', mutate: (t) => {
       t.actions.push({ t: 0, k: 1, spend: [], pick: 0 }); } },
   { name: 'reroll outside a level-up', mutate: (t) => {
