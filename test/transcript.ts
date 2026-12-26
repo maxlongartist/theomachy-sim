@@ -115,6 +115,11 @@ type Case = { name: string; mutate: (t: ReplayTranscriptV1) => void };
 const cases: Case[] = [
   { name: 'expired ticket', mutate: (t) => { t.ticket.expiresAt = NOW - 1; } },
   { name: 'ticket from the future', mutate: (t) => { t.ticket.issuedAt = NOW + 1000; } },
+  { name: 'missing runId', mutate: (t) => { delete (t.ticket as Partial<RunTicket>).runId; } },
+  { name: 'empty runId', mutate: (t) => { t.ticket.runId = ''; } },
+  { name: 'whitespace runId', mutate: (t) => { t.ticket.runId = '   '; } },
+  { name: 'non-string runId', mutate: (t) => {
+      (t.ticket as unknown as { runId: number }).runId = 42; } },
   { name: 'sim version mismatch', mutate: (t) => { t.ticket.simVersion = SIM_VERSION + 1; } },
   { name: 'bad transcript version', mutate: (t) => { (t as unknown as { v: number }).v = 2; } },
   { name: 'non-uint32 seed', mutate: (t) => { t.ticket.seed = -1; } },

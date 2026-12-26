@@ -118,6 +118,9 @@ const PLAYER_STAT_KEYS = new Set([
 ]);
 
 function validateTicket(ticket: RunTicket): string | null {
+  if (typeof ticket.runId !== 'string' || ticket.runId.trim().length === 0) {
+    return 'runId must be a non-empty string';
+  }
   if (ticket.mode !== 'campaign' && ticket.mode !== 'endless' && ticket.mode !== 'daily') {
     return 'unknown run mode';
   }
