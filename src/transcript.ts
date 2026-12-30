@@ -207,6 +207,11 @@ export function validateTranscript(
       if (a.dash !== 0 && a.dash !== 1) return fail('dash must be 0 or 1');
     } else if (a.k === 1) {
       if (!Array.isArray(a.spend)) return fail('decision without a spend array at index ' + i);
+      for (let s = 0; s < a.spend.length; s++) {
+        if (typeof a.spend[s] !== 'string') {
+          return fail('non-string stat spend at index ' + i);
+        }
+      }
       if (!Number.isInteger(a.pick)) return fail('non-integer draft pick at index ' + i);
       payloadBytes += 32 + a.spend.length * 8;
     } else {

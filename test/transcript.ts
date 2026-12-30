@@ -168,6 +168,12 @@ const cases: Case[] = [
       t.actions.push({ t: 0, k: 3 } as unknown as ReplayTranscriptV1['actions'][number]); } },
   { name: 'decision without a spend array', mutate: (t) => {
       t.actions.push({ t: 0, k: 1, pick: 0 } as unknown as ReplayTranscriptV1['actions'][number]); } },
+  { name: 'non-string stat spend', mutate: (t) => {
+      for (const a of t.actions) if (a.k === 1) {
+        a.spend = [JSON.parse('{"toString":null}') as unknown as string];
+        break;
+      }
+    } },
   { name: 'non-integer action tick', mutate: (t) => { t.actions[0].t = 0.5; } },
   { name: 'non-integer draft pick', mutate: (t) => {
       for (const a of t.actions) if (a.k === 1) { a.pick = 0.5; break; } } },
